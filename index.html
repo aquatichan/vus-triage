@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VUS Triage — an evidence queue that knows when to abstain</title>
+<meta name="description" content="Educational prototype: ACMG/AMP evidence queue for variants of uncertain significance, with calibrated abstention. Synthetic data only. Not for clinical use.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">GenomeX · Decoding the Blueprint of Life</p>
+  <h1>VUS Triage</h1>
+  <p class="sub">Most missense variants in public databases are variants of uncertain
+  significance (VUS) — and a VUS must not inform medical management. This prototype
+  doesn't pretend to resolve them. It queues them for expert curation by
+  <em>how close they are to resolvable</em>, shows every piece of evidence behind the
+  score, and <strong>abstains</strong> — explicitly — when the evidence isn't enough.</p>
+  <div class="banner" role="note">
+    <strong>Synthetic data only.</strong> Every variant and every calibration number on
+    this page is generated locally from a seeded simulation. No ClinVar records, no real
+    patients, no personal genomes. <strong>Not for clinical use</strong> — this prioritizes
+    variants for expert review; it does not classify variants for care.
+  </div>
+  <div class="stats" id="headline-stats" aria-live="polite"></div>
+</header>
+
+<main>
+<section class="" aria-labelledby="ledger-h"><h2 id="ledger-h">Honesty ledger — close the loop in 90 seconds</h2><table><caption>Claim, evidence, abstention, and falsifier — checkable on this page</caption><tbody><tr><th scope="row">Try this</th><td>Find a variant the queue refuses to call. The abstention, with its conflicting evidence shown, is the product — not a missing answer.</td></tr><tr><th scope="row">Evidence</th><td>Synthetic benchmark n=2,000: ECE 0.0344 overall, but SYN-G4 0.1404 and SYN-G5 0.1484. Overall calibration masks per-gene failure; this page shows both.</td></tr><tr><th scope="row">We abstain when</th><td>Posterior sits in the VUS band, evidence conflicts, or the gene's own calibration is poor. Answering 45.5% at 95.4% accuracy beats answering 100% at 79.1%.</td></tr><tr><th scope="row">Falsifier</th><td>Run <code>npm run metrics</code>. If abstention does not raise accuracy-when-answered above the always-answer 79.1%, the headline claim dies. Synthetic data only; not for clinical use.</td></tr></tbody></table></section>
+
+  <section aria-labelledby="queue-h">
+    <h2 id="queue-h">1 · The curation queue</h2>
+    <p>Sorted by priority: abstaining variants nearest a decision threshold, with broad
+    evidence and a missing study that could settle them, come first. Click a row to see
+    the evidence. Toggle evidence codes in the detail panel to watch the score, category,
+    and abstention change live.</p>
+    <div class="filters">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="abstain">Abstaining</button>
+      <button data-filter="directional">Directional calls</button>
+      <button data-filter="conflict">Conflicting evidence</button>
+    </div>
+    <div class="layout">
+      <div class="table-wrap">
+        <table id="queue-table">
+          <thead><tr>
+            <th>Priority</th><th>Variant (synthetic)</th><th>Points</th>
+            <th>Category</th><th>Posterior</th><th>Call</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <aside id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="cal-h">
+    <h2 id="cal-h">2 · Is the score calibrated? (synthetic benchmark)</h2>
+    <p>A probability is only useful if it's honest: when the tool says 80%, roughly 80%
+    of such variants should truly be pathogenic-leaning. Below is the reliability diagram
+    on a seeded synthetic benchmark (n = 2,000; regenerate it yourself — same seed, same
+    numbers). Two synthetic genes were deliberately given calibration offsets, mimicking
+    the gene-by-gene heterogeneity reported in the literature: watch how a respectable
+    overall error hides them, and why the queue therefore checks gene-level calibration
+    before allowing a directional call.</p>
+    <div class="layout">
+      <figure>
+        <canvas id="calibration-chart" width="520" height="420"></canvas>
+        <figcaption>Reliability diagram, synthetic benchmark. Points on the diagonal =
+        perfectly calibrated. Bubble size = bin count.</figcaption>
+      </figure>
+      <div>
+        <div id="calibration-metrics"></div>
+        <h3>Per-gene calibration (synthetic)</h3>
+        <div id="per-gene"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cov-h">
+    <h2 id="cov-h">3 · Abstention is a feature: coverage vs accuracy</h2>
+    <p>Always answering forces a coin-flip on the hardest variants. Abstaining on the
+    uncertain band trades coverage for accuracy-when-answered — on this synthetic
+    benchmark, the trade is steep and favorable. The abstained variants aren't discarded;
+    they're exactly what the queue in §1 exists to work through.</p>
+    <div id="coverage-table"></div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">4 · How it works</h2>
+    <ol>
+      <li><strong>Evidence, not vibes.</strong> Each variant carries ACMG/AMP evidence
+      codes (population, computational, functional, inheritance, molecular, phenotype),
+      scored with the quantitative point adaptation: very strong ±8, strong ±4,
+      moderate ±2, supporting ±1.</li>
+      <li><strong>Points → posterior.</strong> Odds of pathogenicity = 350<sup>points/8</sup>
+      with a 0.10 prior, so 6 points (Likely pathogenic floor) ≈ 90% and 10 points ≈ 99%.</li>
+      <li><strong>Abstain rule.</strong> No directional call when the posterior sits in the
+      0.10–0.90 VUS band, evidence spans fewer than 3 domains, strong evidence conflicts,
+      or the gene's own calibration is poor.</li>
+      <li><strong>Queue priority.</strong> Near-threshold + broad evidence + a missing
+      domain that could settle it = review first. The detail panel names the cheapest
+      evidence that would cross a threshold.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="ethics-h">
+    <h2 id="ethics-h">5 · Ethics &amp; limits</h2>
+    <ul>
+      <li><strong>Uncertain results can harm.</strong> Returning a VUS as if it were an
+      answer causes anxiety and, worse, medical decisions on noise. Abstention is the
+      honest output.</li>
+      <li><strong>Reference-data bias.</strong> Population-frequency evidence is only as
+      representative as the databases behind it; underrepresented ancestries get more
+      VUS and weaker benign evidence. A triage queue must not quietly deprioritize them.</li>
+      <li><strong>Reclassification is normal.</strong> Evidence accrues; today's VUS is
+      tomorrow's Likely benign. The queue is built for re-review, not one-shot verdicts.</li>
+      <li><strong>Circularity warning.</strong> On real data, predictor scores are already
+      baked into many public classifications — validating against those labels without a
+      leakage audit would overstate accuracy. This floor build avoids the trap by using
+      labeled synthetic data and saying so everywhere; the writeup specifies the
+      held-out, leakage-audited protocol for real data.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>VUS Triage · GenomeX floor build · Synthetic data only · Not for clinical use ·
+  AI-assisted build (see README for disclosure) · References in writeup.md</p>
+</footer>
+
+<script src="src/core.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
