@@ -110,6 +110,6 @@ included. The app runs no AI model. The sixteen cases and the benchmark are synt
 
 ## Project link
 
-https://github.com/aquatichan/vus-triage
+Live app: https://vus-triage.vercel.app
 
-Download the repository and open `index.html` in a browser. No install or build.
+Code: https://github.com/aquatichan/vus-triage

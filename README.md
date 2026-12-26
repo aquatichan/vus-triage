@@ -14,7 +14,9 @@ significance (VUS) should not be used to inform medical management [1, 5].
 
 ## Run it
 
-Open `index.html` in a browser. No install, no build, no network, no API keys.
+Live: https://vus-triage.vercel.app
+
+Or run it locally. Open `index.html` in a browser. No install, no build, no network, no API keys.
 
 ```sh
 open index.html
