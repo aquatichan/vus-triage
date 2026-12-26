@@ -99,7 +99,7 @@
 
         section("Synthetic data and ECE",
           h("p", null, "2,000 records from a seeded generator (mulberry32, seed 20261226): a gene, a point total, a model probability, and a label drawn from the true odds, which include a per-gene offset (SYN-G4 +1.6, SYN-G5 −1.6, G2 and G3 ±0.3). The offsets are planted."),
-          h("p", null, "Expected calibration error is the bin-count-weighted mean absolute gap between predicted probability and observed frequency ", VUS.cite(6), "; reliability diagrams made it common for classifiers ", VUS.cite(7), ". We use 10 equal-width bins over the probability of pathogenicity, and empty bins add nothing.")),
+          h("p", null, "Expected calibration error is the bin-count-weighted mean absolute gap between predicted probability and observed frequency ", VUS.cite(6), "; Guo and colleagues used reliability diagrams to show miscalibration in neural networks ", VUS.cite(7), ". We use 10 equal-width bins over the probability of pathogenicity, and empty bins add nothing.")),
 
         section("For scale: the real problem",
           h("p", null, "About 86% of missense variants in ClinVar were of uncertain significance (976,946 of 1,132,728, accessed August 2023) ", VUS.cite(5), ".")),

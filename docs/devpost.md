@@ -1,6 +1,6 @@
 # Devpost draft
 
-Paste each section into the matching Devpost field. Lines marked AARON are yours to fill.
+Paste each section into the matching Devpost field.
 
 ---
 
@@ -25,26 +25,40 @@ On 2,000 made-up test cases it answers 910 (45.5%) and gets 95.4% of those right
 when forced to answer all of them. The practice cases are made up, and one page checks the scoring
 against public expert reviews. Not for clinical use.
 
+That test measures only the 10% to 90% probability cut-off, on made-up records whose answers come from
+the same formula as the score. It does not test the tool's evidence rules.
+
 ### Scientific accuracy
 
 - Points 1, 2, 4 and 8, a 0.10 prior, odds of 350 and a 0 to +5 uncertain range match the published
   point system [2, 3]. Departures are listed on the Method page: BA1 scored as -8, a 20-code subset,
   and three rules of our own that are untested.
-- Real-data consistency check: we scored 14,076 public ClinGen expert-panel reviews (CC0, accessed
-  December 25, 2026) with a rule written before scoring. It answered 10,441 and left 3,635 as "not sure". When experts and the point system both gave a
-  direction, they matched 10,016 of 10,020 times. Counting every answer it gave, 10,016 of 10,441
-  (95.9%) matched, and it said "not sure" on 3,635 (25.8%).
-- That is not independent proof: the experts apply related, gene-specific rules to the same codes.
-  It also excludes the app's three extra rules and its gene check.
+- Real-data consistency check: we added up the codes in 14,076 public ClinGen expert-panel reviews (CC0, accessed
+  December 25, 2026) with the app's point values, under a rule written into the scoring script before we
+  ran it. Counting every direction the point score gave, 10,016 of 10,441 (95.9%) matched the experts,
+  and it said "not sure" on 3,635 (25.8%). Where both picked a side, they matched 10,016 of 10,020; that
+  leaves out 421 where only the score picked a side and 67 where only the experts did.
+- This is arithmetic agreement, not independent proof, and it is points only, not the whole tool. The
+  experts chose each code's strength: with default strengths instead, expert-uncertain reviews called
+  harmful rise from 17 to 869. 4,315 reviews use codes outside the app's 20-code subset. On the 9,761
+  that do not, the app's full rules would say "not sure" on 60.9%.
 - It called 404 variants likely harmless that experts left uncertain, because one weak clue is enough in
   the point system: 322 scored exactly -1, 224 of them on a single computer prediction.
+- The made-up test treats 0 points as harmless (135 of the 910 answers), which the point system calls
+  uncertain. Deciding by points instead gives 838 of 878 (95.4%), answering 43.9%.
 
 ### Innovation
 
 The refusal is the interface. You add or remove evidence on a balance, and when the tool will not
 answer it says whether the reason is the published range or one of our own rules, and what would
 change it. It also checks calibration gene by gene: 0.0344 average miss overall, but 0.1404 and 0.1484
-in two synthetic genes where we planted errors.
+in two synthetic genes where we planted errors. That check uses the generator's own answers, about 400
+per gene, far more than most real genes have.
+
+Tools that already do parts of this: the [ClinGen Pathogenicity Calculator](https://doi.org/10.1186/s13073-016-0391-z)
+turns evidence codes into a classification, and [AlphaMissense](https://doi.org/10.1126/science.adg7492) leaves a middle group
+unlabelled instead of calling every variant. Abstaining is not new either [8, 9]. What we built is a
+teaching interface that shows why it will not answer and what would change that.
 
 ### Impact
 
@@ -94,14 +108,8 @@ AI assistants were used for planning, code, tests, design and drafting text, inc
 Claude. An AI-generated concept image was used as a visual reference for the helix; it is not
 included. The app runs no AI model. The sixteen cases and the benchmark are synthetic; the consistency check uses public ClinGen data.
 
-AARON: confirm this matches the event's AI-use question and add any other tool you used.
-
 ## Project link
 
 https://github.com/aquatichan/vus-triage
 
 Download the repository and open `index.html` in a browser. No install or build.
-
-## Eligibility
-
-AARON: the event page mentions ages 13 and up with parent permission. Confirm and complete yourself.

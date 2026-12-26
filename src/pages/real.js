@@ -50,7 +50,7 @@
         h("h2", { text: "Should the line be stricter?" }),
         h("p", null, "A score of −1 is the very edge of the harmless range. Tavtigian and colleagues note that one could argue this line should be −2 ", VUS.cite(3), ". We noticed this after seeing the results and did not change the rule."),
         h("h2", { text: "The rule, written before scoring" }),
-        h("p", null, "All records, no sampling. Left out: " + R.excluded.retracted + " retracted and " + R.excluded.noCodes + " with no clue codes. Each code counts at its stated strength. 6 or more points is likely harmful, −1 or less likely harmless, 0 to 5 not sure. The app's three extra rules and its gene check are not applied."),
+        h("p", null, "All records, no sampling. Left out: " + R.excluded.retracted + " retracted and " + R.excluded.noCodes + " with no clue codes. Each code counts at its stated strength. 6 or more points is likely harmful, −1 or less likely harmless, 0 to 5 not sure. The app's three extra rules and its gene check are not applied, so this is not the whole tool: " + n(R.limits.useOtherCodes) + " reviews use codes outside the app's 20, and on the other " + n(R.limits.appCodeRecords) + " its full rules would say not sure on " + pct(R.limits.fullRulesRefused, R.limits.appCodeRecords) + "."),
         h("p", null, "Data: ", h("a", { href: "https://erepo.clinicalgenome.org/evrepo/", rel: "noopener", text: "ClinGen Evidence Repository" }),
           ", free to reuse (CC0), accessed December 25, 2026. Recompute with scripts/score-erepo.js.")));
       return { update: function () {} };

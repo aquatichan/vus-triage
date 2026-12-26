@@ -4,6 +4,9 @@ VUS Triage answers only 45.5% of variants — and is 95.4% accurate when it does
 
 In full: it answers 910 of 2,000 synthetic variants (45.5% coverage) at 95.4% accuracy-when-answered, against 79.1% when forced to answer all 2,000.
 
+That test measures only the 10% to 90% probability cut-off, on made-up records whose answers come from
+the same formula as the score. It does not test the tool's evidence rules.
+
 **GenomeX: Decoding the Blueprint of Life.** Educational research prototype. Not for clinical use.
 
 ## The problem
@@ -62,8 +65,8 @@ synthetic genes. The true odds carry a per-gene offset that is planted by design
 SYN-G5 −1.6, SYN-G2 +0.3, SYN-G3 −0.3.
 
 **Calibration error.** Expected calibration error is the bin-count-weighted mean absolute gap between
-predicted probability and observed frequency [6]; reliability diagrams made it common for
-classifiers [7]. We use 10 equal-width bins over the probability of pathogenicity. Three bins are
+predicted probability and observed frequency [6]; Guo and colleagues used reliability diagrams to
+show miscalibration in neural networks [7]. We use 10 equal-width bins over the probability of pathogenicity. Three bins are
 empty, because point totals are whole numbers, and contribute nothing.
 
 ## Results (synthetic data)
@@ -116,6 +119,13 @@ evidence is only as representative as its databases, so under-represented ancest
 uncertain results, and a queue sorted by resolvability could push them further back. A real
 deployment would need to audit queue order for that.
 
+## Related tools
+
+Tools that already do parts of this: the [ClinGen Pathogenicity Calculator](https://doi.org/10.1186/s13073-016-0391-z)
+turns evidence codes into a classification, and [AlphaMissense](https://doi.org/10.1126/science.adg7492) leaves a middle group
+unlabelled instead of calling every variant. Abstaining is not new either [8, 9]. What we built is a
+teaching interface that shows why it will not answer and what would change that.
+
 ## References
 
 1. Richards S, Aziz N, Bale S, Bick D, Das S, Gastier-Foster J, Grody WW, Hegde M, Lyon E, Spector E, Voelkerding K, Rehm HL; ACMG Laboratory Quality Assurance Committee. Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology. Genetics in Medicine. 2015;17(5):405–424. doi:10.1038/gim.2015.30. PMID: 25741868.
@@ -141,7 +151,14 @@ helix; it is not included. The app runs no AI model. The cases and benchmark are
 
 ## Real-data consistency check
 
-The app's point system was applied to 14,076 public ClinGen expert-panel reviews with a rule written
-before scoring. It answered 10,441, left 3,635 as not sure, matched the experts on 10,016 of the
-10,020 where both gave a direction, and called 404 harmless that experts left uncertain. Experts use
-related rules on the same codes, so this checks consistency and is not independent proof. Curated content from the Clinical Genome Resource (www.clinicalgenome.org), CC0 1.0, accessed December 25, 2026.
+We added up the codes in 14,076 public ClinGen expert-panel reviews (CC0, accessed
+December 25, 2026) with the app's point values, under a rule written into the scoring script before we
+ran it. Counting every direction the point score gave, 10,016 of 10,441 (95.9%) matched the experts,
+and it said "not sure" on 3,635 (25.8%). Where both picked a side, they matched 10,016 of 10,020; that
+leaves out 421 where only the score picked a side and 67 where only the experts did.
+
+This is arithmetic agreement, not independent proof, and it is points only, not the whole tool. The
+experts chose each code's strength: with default strengths instead, expert-uncertain reviews called
+harmful rise from 17 to 869. 4,315 reviews use codes outside the app's 20-code subset. On the 9,761
+that do not, the app's full rules would say "not sure" on 60.9%.
+The 404 reviews it called harmless that experts left uncertain mostly rest on one weak clue. Curated content from the Clinical Genome Resource (www.clinicalgenome.org), CC0 1.0, accessed December 25, 2026.

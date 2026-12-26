@@ -75,12 +75,33 @@ for (const line of lines.slice(1)) {
   included += 1;
 }
 
+// Checks on how much the agreement depends on choices, for the write-up.
+const inApp = (c) => Object.prototype.hasOwnProperty.call(core.EVIDENCE_CATALOG, c.split("_")[0]);
+const limits = { useOtherCodes: 0, defaultStrengthUncertainToHarmful: 0, appCodeRecords: 0, fullRulesRefused: 0 };
+for (const line of lines.slice(1)) {
+  const row = line.split("\t");
+  if (row[RETRACTED].trim() === "true") continue;
+  const expert = GROUP[row[A].trim()];
+  const codes = row[MET].split(",").map((c) => c.trim()).filter(Boolean);
+  if (!expert || !codes.length) continue;
+  if (expert === "uncertain" && call(codes.map((c) => c.split("_")[0])) === "harmful") limits.defaultStrengthUncertainToHarmful += 1;
+  if (!codes.every(inApp)) { limits.useOtherCodes += 1; continue; }
+  limits.appCodeRecords += 1;
+  const evidence = codes.map((text) => {
+    const [code, strength] = text.split("_");
+    const s = (strength || "").toLowerCase();
+    return s && s !== "stand alone" ? { code, strength: s === "very strong" ? "veryStrong" : s } : { code };
+  });
+  if (core.evaluateVariant({ id: "erepo", gene: "erepo", evidence }).abstain) limits.fullRulesRefused += 1;
+}
+
 const result = {
   accessed: "2026-12-25",
   sha256: crypto.createHash("sha256").update(raw).digest("hex"),
   records: lines.length - 1,
   included, excluded,
   split,
+  limits,
   table, // table[what experts said][what the point system says]
 };
 const out = "/* Written by scripts/score-erepo.js. Real, public ClinGen expert-panel data (CC0). Not synthetic. */\n" +

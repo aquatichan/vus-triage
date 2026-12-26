@@ -10,4 +10,5 @@ test("real-data counts add up and match what the pages say", () => {
   assert.equal(R.table.harmful.harmful + R.table.harmless.harmless, 10016);
   assert.equal(R.table.uncertain.harmless, 404);
   assert.deepEqual(R.split, { atMinusOne: 322, onlyBP4: 224 });
+  assert.deepEqual(R.limits, { useOtherCodes: 4315, defaultStrengthUncertainToHarmful: 869, appCodeRecords: 9761, fullRulesRefused: 5943 });
 });

@@ -24,7 +24,7 @@ Here: every case ends in the triage report as called or refused, with its reason
 it, and whether the evidence was edited. The report downloads and prints.
 
 **4. Show the counts under a reliability diagram.**
-Reliability diagrams (popularised for classifiers by Guo et al., 2017) are easy to over-read when
+Reliability diagrams (used for neural networks by Guo et al., 2017) are easy to over-read when
 bins are thin. Here: bin counts are drawn under the plot, empty bins are drawn as gaps, and no line
 joins the points.
 

@@ -16,9 +16,9 @@ show that the per-gene check catches them.
 
 The labels come from the same formula as the score, so this tests the machinery, not biology.
 
-On 14,076 public ClinGen expert reviews, when both gave a direction they matched 10,016 of 10,020 times,
-and the app said "not sure" on 25.8%. The experts use related rules on the same codes, so this is a
-consistency check, not independent proof.
+On 14,076 public ClinGen expert reviews, the app's point values agreed with the experts on 10,016 of
+10,441 directions they gave (95.9%) and said "not sure" on 25.8%. This is points only, without the
+tool's extra rules, and the experts use the same codes, so it is not independent proof.
 
 ## Demo beats (2 minutes)
 

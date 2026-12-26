@@ -4,6 +4,9 @@ VUS Triage answers only 45.5% of variants — and is 95.4% accurate when it does
 
 In full: it answers 910 of 2,000 synthetic variants (45.5% coverage) at 95.4% accuracy-when-answered, against 79.1% when forced to answer all 2,000.
 
+That test measures only the 10% to 90% probability cut-off, on made-up records whose answers come from
+the same formula as the score. It does not test the tool's evidence rules.
+
 An educational prototype. It does not classify variants for care, and a variant of uncertain
 significance (VUS) should not be used to inform medical management [1, 5].
 
