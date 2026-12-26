@@ -127,7 +127,7 @@ JavaScript, HTML, CSS, SVG, Node.js test runner, Vercel. No frameworks or build 
 
 ## AI disclosure
 
-AI assistants were used for planning, code, tests, design and drafting text, including Muse and Claude. An AI-generated concept image was used as a visual reference for the helix; it is not included. The app runs no AI model. The sixteen cases and the benchmark are synthetic; the consistency check uses public ClinGen data.
+AI assistants were used for planning, code, tests, design and drafting text, including Muse and Claude. An AI-generated concept image was used as a visual reference for the helix; it is not included. The demo video's voiceover was generated with ElevenLabs. The app runs no AI model. The sixteen cases and the benchmark are synthetic; the consistency check uses public ClinGen data.
 
 ## References
 
