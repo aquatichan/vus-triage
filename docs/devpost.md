@@ -119,7 +119,7 @@ A probability cut-off and a point cut-off sound the same but disagree at 0 and +
 
 ## Attribution
 
-Curated content from the Clinical Genome Resource (www.clinicalgenome.org), CC0 1.0, accessed December 25, 2026. Typefaces: Archivo and IBM Plex Mono, SIL Open Font License.
+Curated content from the Clinical Genome Resource (www.clinicalgenome.org), CC0 1.0, accessed December 25, 2026. Typefaces: Archivo and IBM Plex Mono, SIL Open Font License. The video shows the evidence grid from Figure 1 of [Patel et al. 2017, Genome Medicine](https://doi.org/10.1186/s13073-016-0391-z), cropped, CC BY 4.0.
 
 ## Built with
 
