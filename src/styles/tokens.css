@@ -1,0 +1,22 @@
+/* Colour means a verdict or an outcome, nothing else. */
+:root {
+  --navy: #16123a;
+  --marigold: #ffbe0b;
+  --red: #b80f2e;
+  --blue: #1f3fbf;
+  --white: #fffdf9;
+  --slate: #ccd5ea;
+  --paper: #edf0f8;
+  --hold: #ffe39a;
+  --wrong: #d91e3f;
+  --line: #9aa0bd;
+  --display: "Archivo", system-ui, sans-serif;
+  --mono: "Plex Mono", ui-monospace, monospace;
+}
+body { --field: var(--paper); --ink: var(--navy); --panel: var(--white); --panel-ink: var(--navy); }
+body[data-state="empty"] { --field: var(--slate); }
+body[data-state="abstain"] { --field: var(--marigold); }
+body[data-state="pathogenic"] { --field: var(--red); --ink: var(--white); }
+body[data-state="benign"] { --field: var(--blue); --ink: var(--white); }
+body[data-page="method"] { --field: var(--navy); --ink: var(--white); }
+body[data-page="export"] { --field: #fff; }

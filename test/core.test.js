@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const core = require("../src/core.js");
+const core = require("../src/lib/core.js");
 
 test("classifyPoints follows Tavtigian thresholds", () => {
   assert.equal(core.classifyPoints(10), "Pathogenic");

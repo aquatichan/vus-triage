@@ -196,6 +196,59 @@
     };
   }
 
+  // ---- Evidence coherence and gate search ----
+  // A variant is one type (null, missense or synonymous), and some criteria are
+  // opposite readings of the same observation. These cannot sit on the scale
+  // together. Scoring is unchanged; callers use this to swap or reject cards.
+  var VARIANT_TYPE = { PVS1: "null", PS1: "missense", PM5: "missense", BP1: "missense", BP7: "synonymous" };
+  var EXCLUSIVE_PAIRS = [
+    ["PP3", "BP4"], ["PS3", "BS3"], ["PP1", "BS4"], ["PM2", "BA1"], ["PM2", "BS1"],
+    ["BA1", "BS1"], ["PS2", "PM6"], ["PS1", "PM5"], ["PVS1", "PP3"],
+  ];
+
+  // Codes already in `evidence` that cannot coexist with `code`.
+  function excludedBy(code, evidence) {
+    return (evidence || [])
+      .map(function (item) { return item.code; })
+      .filter(function (other) {
+        if (other === code) return false;
+        if (VARIANT_TYPE[code] && VARIANT_TYPE[other] && VARIANT_TYPE[code] !== VARIANT_TYPE[other]) return true;
+        return EXCLUSIVE_PAIRS.some(function (pair) {
+          return pair.indexOf(code) >= 0 && pair.indexOf(other) >= 0;
+        });
+      });
+  }
+
+  // Single cards that would turn an abstention into a call, smallest first.
+  function resolvingEvidence(variant, opts) {
+    if (!evaluateVariant(variant, opts).abstain) return [];
+    var have = (variant.evidence || []).map(function (e) { return e.code; });
+    return Object.keys(EVIDENCE_CATALOG)
+      .filter(function (code) {
+        if (have.indexOf(code) >= 0 || excludedBy(code, variant.evidence).length) return false;
+        var next = {
+          id: variant.id, gene: variant.gene, geneCalibration: variant.geneCalibration,
+          evidence: (variant.evidence || []).concat([{ code: code }]),
+        };
+        return !evaluateVariant(next, opts).abstain;
+      })
+      .sort(function (a, b) { return Math.abs(pointsFor(a)) - Math.abs(pointsFor(b)); });
+  }
+
+  // Single cards already on the scale whose removal would turn refusal into a call.
+  function resolvingRemovals(variant, opts) {
+    if (!evaluateVariant(variant, opts).abstain) return [];
+    return (variant.evidence || [])
+      .map(function (e) { return e.code; })
+      .filter(function (code) {
+        var next = {
+          id: variant.id, gene: variant.gene, geneCalibration: variant.geneCalibration,
+          evidence: variant.evidence.filter(function (e) { return e.code !== code; }),
+        };
+        return !evaluateVariant(next, opts).abstain;
+      });
+  }
+
   function sortQueue(variants, opts) {
     return variants
       .map(function (v) { return evaluateVariant(v, opts); })
@@ -330,27 +383,51 @@
       { lo: 0.01, hi: 0.99, name: "abstain 0.01–0.99" },
     ];
     return bands.map(function (band) {
-      var answered = 0;
-      var correct = 0;
-      records.forEach(function (rec) {
-        var call = null;
-        if (rec.modelProb >= band.hi && band.hi > 0.5) call = 1;
-        else if (rec.modelProb <= band.lo && band.lo < 0.5) call = 0;
-        else if (band.lo === 0.5 && band.hi === 0.5) call = rec.modelProb >= 0.5 ? 1 : 0;
-        if (call !== null) {
-          answered += 1;
-          if (call === rec.label) correct += 1;
-        }
-      });
-      return {
-        name: band.name,
-        lo: band.lo,
-        hi: band.hi,
-        coverage: answered / records.length,
-        answered: answered,
-        accuracyWhenAnswered: answered ? correct / answered : null,
-      };
+      var row = tally(records, function (rec) { return bandCall(rec, band); });
+      row.name = band.name;
+      row.lo = band.lo;
+      row.hi = band.hi;
+      return row;
     });
+  }
+
+  // 1 = pathogenic-leaning, 0 = benign-leaning, null = refused.
+  function bandCall(rec, band) {
+    if (band.skipGenes && band.skipGenes.indexOf(rec.gene) >= 0) return null;
+    if (band.lo === 0.5 && band.hi === 0.5) return rec.modelProb >= 0.5 ? 1 : 0;
+    if (band.hi > 0.5 && rec.modelProb >= band.hi) return 1;
+    if (band.lo < 0.5 && rec.modelProb <= band.lo) return 0;
+    return null;
+  }
+
+  function tally(records, callFor) {
+    var answered = 0;
+    var correct = 0;
+    records.forEach(function (rec) {
+      var call = callFor(rec);
+      if (call === null) return;
+      answered += 1;
+      if (call === rec.label) correct += 1;
+    });
+    return {
+      coverage: answered / records.length,
+      answered: answered,
+      correct: correct,
+      accuracyWhenAnswered: answered ? correct / answered : null,
+    };
+  }
+
+  // The queue decides on points (>=6 or <=-1), which differs from the 0.10/0.90
+  // probability band at exactly 0 and 6 points. Reported so neither is implied.
+  function pointRuleAccuracy(records) {
+    return tally(records, function (rec) {
+      return rec.points >= 6 ? 1 : rec.points <= -1 ? 0 : null;
+    });
+  }
+
+  // Half-up to one decimal. toFixed alone turns 79.05 into "79.0".
+  function percent(x) {
+    return (Math.round(x * 1000 + 1e-9) / 10).toFixed(1) + "%";
   }
 
   // Per-gene calibration: flags synthetic genes whose ECE is much worse than overall.
@@ -365,6 +442,14 @@
     });
   }
 
+  // Project rule, not ACMG: a gene whose ECE exceeds this is not trusted.
+  var GENE_ECE_LIMIT = 0.1;
+  function poorGenes(records) {
+    return perGeneCalibration(records)
+      .filter(function (g) { return g.ece > GENE_ECE_LIMIT; })
+      .map(function (g) { return g.gene; });
+  }
+
   var api = {
     STRENGTH_POINTS: STRENGTH_POINTS,
     EVIDENCE_CATALOG: EVIDENCE_CATALOG,
@@ -374,10 +459,18 @@
     posteriorFromPoints: posteriorFromPoints,
     evaluateVariant: evaluateVariant,
     sortQueue: sortQueue,
+    excludedBy: excludedBy,
+    resolvingEvidence: resolvingEvidence,
+    resolvingRemovals: resolvingRemovals,
     mulberry32: mulberry32,
     generateSyntheticBenchmark: generateSyntheticBenchmark,
     calibrationMetrics: calibrationMetrics,
     coverageAccuracy: coverageAccuracy,
+    bandCall: bandCall,
+    pointRuleAccuracy: pointRuleAccuracy,
+    GENE_ECE_LIMIT: GENE_ECE_LIMIT,
+    percent: percent,
+    poorGenes: poorGenes,
     perGeneCalibration: perGeneCalibration,
   };
 

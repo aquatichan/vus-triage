@@ -1,1 +1,10 @@
-{"description":"VUS Triage — evidence queue with calibrated abstention (GenomeX floor build). Synthetic data only; not for clinical use.","name":"vus-triage-genomex","private":true,"scripts":{"metrics":"node -e \"const c=require('./src/core.js');const r=c.generateSyntheticBenchmark({n:2000,seed:20261226});console.log(JSON.stringify({overall:c.calibrationMetrics(r),coverage:c.coverageAccuracy(r),perGene:c.perGeneCalibration(r)},null,2))\"","test":"node --test"},"version":"0.1.0"}
+{
+  "description": "VUS Triage: a balance scale for ACMG/AMP evidence that refuses to call when it should. Synthetic data only; not for clinical use.",
+  "name": "vus-triage-genomex",
+  "private": true,
+  "scripts": {
+    "metrics": "node -e \"const c=require('./src/lib/core.js');const r=c.generateSyntheticBenchmark({n:2000,seed:20261226});console.log(JSON.stringify({overall:c.calibrationMetrics(r),coverage:c.coverageAccuracy(r),pointRule:c.pointRuleAccuracy(r),perGene:c.perGeneCalibration(r)},null,2))\"",
+    "test": "node --test"
+  },
+  "version": "0.1.0"
+}
