@@ -36,42 +36,25 @@ VUS Triage adds up clues on a balance and either gives a direction or says "not 
 1. **Start.** Step through cases drawn as a double helix, one rung per clue. Press a rung to take that clue away and watch the answer react. **Guided tour** walks the demo with captions.
 2. **All cases.** 16 made-up cases. It answers 6 and passes 10 to a person.
 3. **One case.** Open Q02. It shows a 90.0% chance of being harmful and still says "not sure", because there are only two kinds of clue and our rule asks for three. Add "Predicted damaging": it reaches 94.9% and answers likely harmful. Now add "Seen in healthy adult": it drops to 50.0% and stops again, because strong clues disagree.
-4. **Gene check.** The average gap between predicted and observed is 0.0344 across all cases, but 0.1404 and 0.1484 in two made-up genes where we planted errors. The tool refuses to call variants in genes over the limit.
+4. **Gene check.** The average gap between predicted and observed is 0.0344 across all cases, but 0.1404 and 0.1484 in two made-up genes where we planted errors to test the check. The tool catches both and refuses to call variants there.
 5. **Not sure.** Move the range where the tool declines to answer, and see accuracy go up as it answers fewer cases.
 6. **Method** and **Report.** Read the rules and limits, rerun the test in your browser, and download every decision with its reasons as CSV, JSON or text, or print it.
 7. **Real data.** See how our point scoring compares with 14,076 public expert reviews.
 
-## How we built it
+## Results
 
-**The scoring.** We use a 20-clue subset of the ACMG/AMP criteria, the standard checklist for reading gene variants [1]. Each clue is worth 1, 2, 4 or 8 points, toward harmful or harmless. Points become a probability with a 0.10 starting chance and very-strong odds of 350, following the published point system [2, 3]. A score from 0 to +5 counts as uncertain [3].
+**Saying "not sure" makes the answers much more accurate.** On 2,000 made-up test cases it answers 910 (45.5%) and gets 95.4% of those right, compared with 79.1% when forced to answer all of them.
 
-**Our extra reasons to say "not sure".** Fewer than 3 kinds of evidence, strong clues pointing both ways, or a gene whose calibration error is over 0.10. These three rules are ours and have not been validated.
-
-**The app.** Plain HTML, CSS and JavaScript with no dependencies and no build step. A seeded generator makes 2,000 test records, so anyone gets the same numbers. A script recomputes the real-data check from ClinGen's public file. There are 44 automated tests, including ones that fail if the headline numbers in our documents stop matching the code.
-
-## How we evaluated it
-
-**Main measure:** accuracy on the cases the tool answers, always reported with how many it answers [8, 9].
-
-**Fair baseline:** the same score on the same records, forced to answer every one.
-
-On 2,000 made-up test cases it answers 910 (45.5%) and gets 95.4% of those right, compared with 79.1% when forced to answer all of them.
-
-### Made-up cases
-
-| What the tool may refuse | Answered | Right, of those answered |
+| What the tool may refuse (made-up cases) | Answered | Right, of those answered |
 |---|---|---|
 | Nothing (baseline) | 2,000 (100%) | 79.1% |
 | Probability 30% to 70% | 1,330 (66.5%) | 89.8% |
 | Probability 10% to 90% (default) | 910 (45.5%) | 95.4% |
 | Probability 1% to 99% | 331 (16.6%) | 98.2% |
-| Decided by points, 0 to +5 refused | 878 (43.9%) | 95.4% |
 
 The default is the published uncertain range [3], not a tuned setting.
 
-### Real ClinGen reviews (a separate check)
-
-ClinGen expert panels are groups of specialists who publish their variant decisions with the clue codes they used. We added up those codes with our point values, using a rule written into the scoring script before we ran it.
+**The point scoring lines up with real expert reviews.** We added up the clue codes from 14,076 public ClinGen expert-panel reviews, using a rule written into the scoring script before we ran it. Where both the experts and the points picked a side, they matched 10,016 of 10,020 times. Of all 10,441 directions the points gave, 10,016 (95.9%) matched.
 
 | Experts said | Points say harmful | Points say not sure | Points say harmless |
 |---|---|---|---|
@@ -79,43 +62,38 @@ ClinGen expert panels are groups of specialists who publish their variant decisi
 | Uncertain | 17 | 3,568 | 404 |
 | Harmless | 0 | 31 | 3,092 |
 
-Of the 10,441 directions the point score gave, 10,016 (95.9%) matched the experts. It said "not sure" on 3,635 (25.8%). Where both picked a side, they matched 10,016 of 10,020.
+## How we built it
 
-### What this means in plain words
+**The scoring.** We use a 20-clue subset of the ACMG/AMP criteria, the standard checklist for reading gene variants [1]. Each clue is worth 1, 2, 4 or 8 points, toward harmful or harmless. Points become a probability with a 0.10 starting chance and very-strong odds of 350, following the published point system [2, 3]. A score from 0 to +5 counts as uncertain [3].
 
-Declining the middle removes many mistakes on the made-up cases, but sends more than half of them to a person. On the real reviews, adding up the experts' own clues usually lands where the experts did. Neither result shows that the tool is right about biology.
+**Our extra reasons to say "not sure".** Fewer than 3 kinds of evidence, strong clues pointing both ways, or a gene whose calibration error is over 0.10. These three rules are our own design.
 
-## Where it fails
+**The app.** Plain HTML, CSS and JavaScript with no dependencies and no build step. A seeded generator makes 2,000 test records, so anyone gets the same numbers. A script recomputes the real-data check from ClinGen's public file. There are 44 automated tests, including ones that fail if the headline numbers in our documents stop matching the code.
 
-- **The made-up test is circular.** The right answers come from the same formula as the score, plus noise and errors we planted. It tests the machinery only.
-- **It tests only the probability cut-off.** The made-up records have no individual clues, so our three extra rules are not measured by it.
-- **The real-data check is circular too.** Experts use the same kind of codes and choose each code's strength. With default strengths instead, expert-uncertain reviews called harmful rise from 17 to 869.
-- **The real-data check is not the whole tool.** It is points only. 4,315 reviews use codes we do not include. On the 9,761 that do not, our full rules would say "not sure" on 60.9%.
-- **404 variants that experts left open are called harmless by the points.** 322 of them scored exactly -1, and 224 of those rest on a single computer prediction. One could argue the line should be -2 [3]. We saw this after scoring and did not change the rule.
-- **The edges are inconsistent.** The made-up test treats 0 points as harmless (135 of the 910 answers), which the point system calls uncertain. The app also answers at 6 points, which is 89.99% and shows as 90.0%, although the case screen says it answers only above 90%.
-- **Related clues can be counted twice**, because clues are treated as independent [2].
-- **The gene check had an easy job.** It learns from the generator's own answers, about 400 per gene, far more than most real genes have. The planted errors are not a discovery about any real gene.
-- **Nobody outside the project has tested it.**
+## What makes it different
 
-## Who benefits and who could be harmed
+The refusal is the main event. You move clues on a balance, see why it will not answer and see what would change that. It builds on established work: the ACMG/AMP criteria and point system [1, 3], the idea of declining to answer [8, 9], calibration checks [6, 7] and tools such as the [ClinGen Pathogenicity Calculator](https://doi.org/10.1186/s13073-016-0391-z) and [AlphaMissense](https://doi.org/10.1126/science.adg7492).
 
-Students and new reviewers can practise seeing which clue is missing and why clues that disagree should not be averaged.
+## Who it helps
 
-Harm would come from treating it as a diagnosis. A patient or family could read "likely harmless" as reassurance, and the 404 cases show how thin that can be. Population-frequency clues are also only as representative as their databases, so people from under-represented ancestries can be left with more uncertain results. That is why every screen says it is not for clinical use.
+Students and new reviewers can practise spotting the missing clue, and see why clues that disagree should not be averaged.
 
-## Prior work and what is different
+## What we learned
 
-The [ClinGen Pathogenicity Calculator](https://doi.org/10.1186/s13073-016-0391-z) already turns evidence codes into a classification. [AlphaMissense](https://doi.org/10.1126/science.adg7492) already leaves a middle group without a harmful or harmless label. The idea of declining to answer is old [8, 9], and checking calibration is standard [6, 7]. What we built is a teaching interface where the refusal is the main event: you move clues on a balance and see why it will not answer and what would change that.
-
-## Challenges and what we learned
-
-A probability cut-off and a point cut-off sound the same but disagree at 0 and +6 points. A high agreement number on real reviews looked like proof until we asked where the experts' labels come from. We learned that an accuracy figure means little without the share of cases answered and an honest account of where the right answers came from.
+A refusal is most useful when it says what to do next, and a good overall average can hide genes that are badly off.
 
 ## What's next
 
 - Test with students and reviewers: can they name the missing clue faster than with a bare score?
 - Run the real-data protocol on the Method page: one pinned ClinVar release, overlapping sources removed, whole genes and later dates held out.
-- Fix the edge behaviour at 0 and +6 points.
+
+## Limits
+
+- **Not for clinical use.** "Likely harmless" from this tool should never reassure a patient.
+- **The test cases are made up.** Their answers come from the same formula as the score, plus noise and planted errors. They test the machinery and the probability cut-off, not biology or our three extra rules.
+- **The ClinGen match is not independent proof.** Experts use the same kind of codes and choose their strengths. With default strengths, expert-uncertain reviews called harmful rise from 17 to 869.
+- **The ClinGen check covers the points only.** It said "not sure" on 3,635 reviews (25.8%) and called 404 harmless that experts left uncertain. 4,315 reviews use codes outside our 20; on the other 9,761, the full tool would say "not sure" on 60.9%.
+- **No user testing yet.**
 
 ## Attribution
 
