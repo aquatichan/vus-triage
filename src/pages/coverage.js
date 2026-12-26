@@ -75,8 +75,9 @@
             h("div", { class: "count" }, big, of),
             h("p", { class: "base" }, "If forced to answer all " + VUS.num(always.answered) + ": " + VUS.num(always.correct) + " correct, " + core.percent(always.accuracyWhenAnswered)),
             h("div", { class: "band-control" }, bandText, slider, h("div", { class: "presets", role: "group", "aria-label": "Tested bands" }, presets)),
-            queueNow)),
-        h("p", { class: "rationale" }, "The default, not sure from 10% to 90%, is the published Uncertain range ", VUS.cite(3), ". It was not tuned to be the best setting; that would need real costs and true probabilities ", VUS.cite(8, 9), "."),
+            )),
+        VUS.more("About this chart", queueNow,
+        h("p", { class: "rationale" }, "The default, not sure from 10% to 90%, is the published Uncertain range ", VUS.cite(3), ". It was not tuned to be the best setting; that would need real costs and true probabilities ", VUS.cite(8, 9), ".")),
         h("p", { class: "disclosure" }, h("b", { text: "What this measures. " }), "Only the 10% to 90% rule, on made-up records with no individual clues. It does not test the three other rules. Deciding by score instead differs at the edges: then " +
           VUS.num(facts.point.correct) + " of " + VUS.num(facts.point.answered) + " are right (" + core.percent(facts.point.accuracyWhenAnswered) + ", answering " + core.percent(facts.point.coverage) + ").")));
 

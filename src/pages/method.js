@@ -62,7 +62,7 @@
       }));
 
       function section(title) {
-        return h.apply(null, ["section", null, h("h2", { text: title })].concat(Array.prototype.slice.call(arguments, 1)));
+        return h("section", null, h("details", { class: "more" }, h("summary", null, h("h2", { text: title })), Array.prototype.slice.call(arguments, 1)));
       }
 
       root.appendChild(h("article", { class: "method-page" },
@@ -123,7 +123,7 @@
           if (!jump) return;
           var target = document.getElementById(jump);
           jump = null;
-          if (target) setTimeout(function () { target.scrollIntoView({ block: "center" }); target.focus({ preventScroll: true }); }, 0);
+          if (target) setTimeout(function () { var box = target.closest("details"); if (box) box.open = true; target.scrollIntoView({ block: "center" }); target.focus({ preventScroll: true }); }, 0);
         },
       };
     },

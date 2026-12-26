@@ -72,14 +72,17 @@
 
       root.appendChild(h("section", { class: "calibration-page" },
         h("h1", { tabindex: "-1", text: "The average looks fine, but two genes are badly off" }),
-        h("p", { class: "lead" }, "When the tool says 70%, about 70 in 100 such changes should really be harmful. The average miss, called expected calibration error (ECE), measures the gap: 0 is perfect, 1 is the worst, lower is better. All genes together: " + facts.overall.ece.toFixed(4) + "."),
+        h("p", { class: "lead" }, "Average miss between predicted and real, where 0 is perfect. All genes together: " + facts.overall.ece.toFixed(4) + "."),
         h("div", { class: "cal-grid" },
           h("figure", null, title, svg, desc),
           h("div", null, picker,
-            h("p", { class: "planted" }, h("b", { text: "Planted by design. " }), "The generator shifts the true odds by +1.6 points in SYN-G4 and −1.6 in SYN-G5 (±0.3 in G2 and G3). This shows the check working. It is not a discovery about any gene."),
-            h("p", null, "Technical: ECE over 10 equal-width bins, weighted by how many variants are in each ", VUS.cite(6, 7), ". It depends on the binning, so do not compare it with values from other data."),
+            h("p", { class: "planted" }, h("b", { text: "Planted by design: " }), "this shows the check working, not a discovery about any gene."),
             caught)),
-        h("p", { class: "lead" }, "Real tools have this problem too. Tejura and colleagues (2024) checked REVEL and BayesDel gene by gene across 3,668 disease genes. About 10% of score intervals had enough control variants to analyze, and about 70% of those exceeded the error the genome-wide calibration implies. About 22% of ClinVar missense variants of uncertain significance in those genes fell in such intervals: 100,629 for REVEL and 71,928 for BayesDel ", VUS.cite(5), ".")));
+        VUS.more("How this is measured, and why it matters",
+          h("p", null, "When the tool says 70%, about 70 in 100 such changes should really be harmful. The average miss is called expected calibration error (ECE)."),
+          h("p", null, "The generator shifts the true odds by +1.6 points in SYN-G4 and −1.6 in SYN-G5 (±0.3 in G2 and G3)."),
+          h("p", null, "Technical: ECE over 10 equal-width bins, weighted by how many variants are in each ", VUS.cite(6, 7), ". It depends on the binning, so do not compare it with values from other data."),
+          h("p", null, "Real tools have this problem too. Tejura and colleagues (2024) checked REVEL and BayesDel gene by gene across 3,668 disease genes. About 10% of score intervals had enough control variants to analyze, and about 70% of those exceeded the error the genome-wide calibration implies. About 22% of ClinVar missense variants of uncertain significance in those genes fell in such intervals: 100,629 for REVEL and 71,928 for BayesDel ",VUS.cite(5), "."))));
 
       return {
         update: function () {

@@ -30,6 +30,11 @@
     while (node.firstChild) node.removeChild(node.firstChild);
     return node;
   };
+  // Fine print that stays one click away.
+  VUS.more = function (label) {
+    return VUS.h("details", { class: "more" }, VUS.h("summary", { text: label }), Array.prototype.slice.call(arguments, 1));
+  };
+
   VUS.num = function (n) { return n.toLocaleString("en-US"); };
 
   // [1, 5] as links into the reference list on the Method page.

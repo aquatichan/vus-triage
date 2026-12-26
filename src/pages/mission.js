@@ -31,15 +31,16 @@
       root.appendChild(h("section", { class: "mission" },
         h("div", { class: "poster" },
           h("h1", { class: "anchor", tabindex: "-1", text: "This tool says \u201cnot sure\u201d instead of guessing about gene changes." }),
-          h("p", { class: "full" }, "Many genetic test results come back as a ", h("b", { text: "variant of uncertain significance (VUS)" }),
-            ": a change in a gene that there is not yet enough evidence to call harmful or harmless."),
-          h("p", { class: "full" }, "VUS Triage is a learning prototype for students and people training to weigh that evidence. Open a case, add or remove clues, and see when it will answer."),
-          h("p", { class: "go-row" }, open, h("a", { class: "plain", href: "#/coverage", text: "See how well it does" }), h("a", { class: "plain", href: "#/real", text: "Check against real expert reviews" })),
+          h("p", { class: "full" }, "A ", h("b", { text: "variant of uncertain significance (VUS)" }),
+            " is a gene change that there is not yet enough evidence to call harmful or harmless."),
+          h("p", { class: "go-row" }, open),
           h("p", { class: "proof" }, h("b", { text: core.percent(band.accuracyWhenAnswered) }), h("span", { text:
             "of its answers are right. It answers only " + core.percent(band.coverage) + " of cases (" + VUS.num(band.answered) + " of " + VUS.num(facts.records.length) +
             " made-up test variants). Forced to answer all of them, " + core.percent(always.accuracyWhenAnswered) + " are right." })),
-          h("p", { class: "full" }, "This is common: about 86% of single-letter protein changes (missense variants) in the public ClinVar database were uncertain in August 2023 ", VUS.cite(5), ". Instead of a bare “uncertain”, this shows why it cannot answer and which clue would settle it."),
-          h("p", { class: "warn" }, "Practice cases are synthetic; one page uses public ClinGen data. Never use a VUS, or this tool, to make a medical decision ", VUS.cite(1, 5), ".")),
+          h("p", { class: "warn" }, "Practice cases are synthetic; one page uses public ClinGen data. Never use a VUS, or this tool, to make a medical decision ", VUS.cite(1, 5), "."),
+          VUS.more("About this tool",
+            h("p", null, "A learning prototype for students and people training to weigh evidence. Open a case, add or remove clues, and see when it will answer."),
+            h("p", null, "Uncertain answers are common: about 86% of single-letter protein changes (missense variants) in the public ClinVar database were uncertain in August 2023 ", VUS.cite(5), ". Instead of a bare “uncertain”, this shows why it cannot answer and which clue would settle it."))),
         h("div", { class: "helix-stage" },
           h("div", { class: "stepper" },
             h("button", { type: "button", "aria-label": "Previous case", text: "←", onclick: function () { stepCase(-1); } }),
@@ -47,7 +48,7 @@
             h("button", { type: "button", "aria-label": "Next case", text: "→", onclick: function () { stepCase(1); } })),
           helix.element,
           reasons,
-          h("p", { class: "helix-note" }, "Each bar is one clue about the gene change. Red (+) points toward harmful, blue (−) toward harmless. Press one to take it off."),
+          h("p", { class: "helix-note" }, "Red clues point toward harmful, blue toward harmless. Press one to take it off."),
           h("p", { class: "helix-tools" }, restore), note)));
 
       return {

@@ -411,3 +411,19 @@ thead th { border-bottom-width: 3px; font-size: .88rem; }
 .real-page h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
 @media (max-width: 700px) { .headline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .headline b { font-size: 1.35rem; } }
 @media (min-width: 701px) { .headline { grid-template-columns: 1fr 1fr 1.6fr 1fr; } .headline li:nth-child(3) b { white-space: nowrap; } }
+
+/* ---------- decluttered: secondary text sits behind one control ---------- */
+.more { margin-top: 18px; max-width: 70ch; }
+.more > summary { cursor: pointer; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; width: fit-content; padding: 4px 0; }
+.more > summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.more[open] > summary { margin-bottom: 10px; }
+.more > summary h2 { display: inline; margin: 0; font-size: 1.15rem; }
+.method-page section { margin-top: 14px; }
+.instruments .more { margin: 0; }
+.case-tools .more { margin: 0; }
+.planted, .disclosure { background: none; padding: 0; }
+.warn { border-top: 0; padding-top: 0; font-size: .95rem; }
+.proof { margin-top: 30px; }
+.lead { margin-bottom: 6px; }
+.lane-gate { background: none; }
+.lane-gate span { background: none; }

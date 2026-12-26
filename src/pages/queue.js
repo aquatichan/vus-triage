@@ -52,7 +52,9 @@
 
       root.appendChild(h("section", { class: "queue-page" },
         title,
-        h("p", { class: "lead" }, "Each row is a made-up gene change. The line shows the estimated chance it is harmful, from 0% (left) to 100% (right). The shaded middle, 10% to 90%, is too unsure to answer. Clues and scores follow a 20-code subset of the ACMG/AMP rules ", VUS.cite(1, 3), "."),
+        h("p", { class: "lead" }, "Made-up gene changes. Each line shows the chance of harm, 0% to 100%."),
+        VUS.more("How to read this",
+          h("p", null, "The shaded middle, 10% to 90%, is too unsure to answer. Clues and scores follow a 20-code subset of the ACMG/AMP rules ", VUS.cite(1, 3), ".")),
         h("div", { class: "queue-tools" }, sorter, next),
         h("div", { class: "lanes" },
           h("div", { class: "lane refused" }, lanes.refused.head, lanes.refused.list),
